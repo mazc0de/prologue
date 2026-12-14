@@ -42,6 +42,10 @@ const routes: RouteObject[] = [
                 lazy: async () => ({ Component: (await import('@/routes/project-overview')).ProjectOverviewRoute }),
               },
               { path: 'board', lazy: async () => ({ Component: (await import('@/routes/project-board')).ProjectBoardRoute }) },
+              {
+                path: 'releases',
+                lazy: async () => ({ Component: (await import('@/routes/project-releases')).ProjectReleasesRoute }),
+              },
               { path: 'envs', lazy: async () => ({ Component: (await import('@/routes/project-envs')).ProjectEnvsRoute }) },
               {
                 path: 'credentials',

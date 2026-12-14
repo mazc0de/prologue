@@ -24,6 +24,7 @@ import { StatusPill } from '@/project/status-pill'
 const TABS = [
   { to: '', label: 'Overview', end: true },
   { to: 'board', label: 'Board' },
+  { to: 'releases', label: 'Releases' },
   { to: 'envs', label: 'Envs' },
   { to: 'credentials', label: 'Credentials' },
   { to: 'members', label: 'Members' },

@@ -22,9 +22,12 @@ import {
   type Branch,
   type QuickLink,
 } from '@/data/projects'
+import { useReleases } from '@/data/releases'
+import { runningNow } from '@/lib/running-now'
 import { openTaskCount, trayCells } from '@/lib/tray'
 import { FactDialog, type FactField } from '@/project/fact-dialog'
 import { useProjectContext } from '@/project/project-context'
+import { RunningNow } from '@/project/running-now'
 
 /** Overview: Repository, Branches and Quick Links on the left; the Board and Project Members on the right. */
 export function ProjectOverviewRoute() {
@@ -37,6 +40,7 @@ export function ProjectOverviewRoute() {
       </div>
       <aside className="flex flex-col gap-4">
         <BoardCard />
+        <ReleasesCard />
         <MembersCard />
       </aside>
     </div>
@@ -296,6 +300,27 @@ function BoardCard() {
           </span>
         ))}
       </div>
+    </section>
+  )
+}
+
+function ReleasesCard() {
+  const { project } = useProjectContext()
+  const releases = useReleases(project.id)
+  const running = runningNow(releases.data ?? [])
+  return (
+    <section className="rounded-lg border border-border bg-card p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-section text-muted-foreground">Running now</h2>
+        <Link to="releases" className="text-small font-medium text-primary underline-offset-4 hover:underline">
+          Releases
+        </Link>
+      </div>
+      {running.length ? (
+        <RunningNow releases={running} compact />
+      ) : releases.isSuccess ? (
+        <p className="text-small text-muted-foreground">No Releases logged yet.</p>
+      ) : null}
     </section>
   )
 }

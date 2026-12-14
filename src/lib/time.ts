@@ -26,3 +26,9 @@ export function timeAgo(iso: string, now = Date.now()): string {
 
 export const formatDate = (iso: string) => absolute.format(new Date(iso))
 export const formatDateTime = (iso: string) => absoluteTime.format(new Date(iso))
+
+/** Formats a calendar date ("2026-12-14") in local time, so it never shifts a day across time zones. */
+export function formatDay(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return absolute.format(new Date(year, month - 1, day))
+}
