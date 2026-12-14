@@ -941,6 +941,18 @@ export type Database = {
         Args: { p_accept: boolean; p_invitation_id: string }
         Returns: undefined
       }
+      search_workspace: {
+        Args: { p_query: string; p_workspace_id: string }
+        Returns: {
+          detail: string
+          id: string
+          kind: string
+          project_id: string
+          project_name: string
+          title: string
+          url: string
+        }[]
+      }
       transfer_workspace_ownership: {
         Args: { p_new_owner_id: string; p_workspace_id: string }
         Returns: undefined

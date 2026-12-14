@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
-import { CheckIcon, ChevronsUpDownIcon, MenuIcon, PlusIcon } from 'lucide-react'
+import { CheckIcon, ChevronsUpDownIcon, MenuIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { Mark } from '@/components/brand/mark'
 import { PersonAvatar } from '@/components/person-avatar'
@@ -20,6 +20,9 @@ import { isAdminRole, ROLE_NAMES, useMyInvitations, useMyWorkspaces, useWorkspac
 import { useWorkspaceProjects, type ProjectSummary } from '@/data/projects'
 import { TaskTray } from '@/components/task-tray/task-tray'
 
+const SearchPalette = lazy(async () => ({ default: (await import('@/search/search-palette')).SearchPalette }))
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+
 /** `/w/:workspaceId`: the app shell. Charcoal rail on the left (behind a toggle below lg), page on the right. */
 export function WorkspaceLayout() {
   const { workspaceId = '' } = useParams()
@@ -31,6 +34,24 @@ export function WorkspaceLayout() {
   const [railOpenAt, setRailOpenAt] = useState<string | null>(null)
   const railOpen = railOpenAt === pathname
   const setRailOpen = (open: boolean) => setRailOpenAt(open ? pathname : null)
+  // Mounted on first use, so the palette's code loads only when someone searches.
+  const [search, setSearch] = useState<'closed' | 'open' | 'never'>('never')
+  const openSearch = () => {
+    setRailOpenAt(null)
+    setSearch('open')
+  }
+
+  // Cmd+K (Ctrl+K elsewhere) toggles search from anywhere in the Workspace.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'k' || !(isMac ? event.metaKey : event.ctrlKey) || event.altKey || event.shiftKey) return
+      event.preventDefault()
+      setRailOpenAt(null)
+      setSearch((current) => (current === 'open' ? 'closed' : 'open'))
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   // Remember this Workspace as the last used one (HANDOFF "Navigation").
   const lastWorkspaceId = profile.data?.last_workspace_id
@@ -47,13 +68,13 @@ export function WorkspaceLayout() {
   return (
     <div className="flex min-h-dvh bg-background">
       <aside className="sticky top-0 hidden h-dvh w-68 shrink-0 lg:flex">
-        <Rail workspace={workspace.data} />
+        <Rail workspace={workspace.data} onSearch={openSearch} />
       </aside>
       <Sheet open={railOpen} onOpenChange={setRailOpen}>
         <SheetContent side="left" showCloseButton={false} className="w-68 border-none bg-sidebar p-0 data-[side=left]:sm:max-w-68">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SheetDescription className="sr-only">Workspace and Project navigation</SheetDescription>
-          <Rail workspace={workspace.data} />
+          <Rail workspace={workspace.data} onSearch={openSearch} />
         </SheetContent>
       </Sheet>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -61,23 +82,45 @@ export function WorkspaceLayout() {
           <Button variant="ghost" size="icon" aria-label="Open navigation" onClick={() => setRailOpen(true)}>
             <MenuIcon />
           </Button>
-          <span className="truncate font-semibold">{workspace.data.name}</span>
+          <span className="min-w-0 flex-1 truncate font-semibold">{workspace.data.name}</span>
+          <Button variant="ghost" size="icon" aria-label="Search" onClick={openSearch}>
+            <SearchIcon />
+          </Button>
         </header>
         <main className="flex-1 px-5 py-7 sm:px-10">
           <Outlet />
         </main>
       </div>
+      {search !== 'never' ? (
+        <Suspense fallback={null}>
+          <SearchPalette
+            workspaceId={workspace.data.id}
+            open={search === 'open'}
+            onOpenChange={(open) => setSearch(open ? 'open' : 'closed')}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }
 
-function Rail({ workspace }: { workspace: MyWorkspace }) {
+function Rail({ workspace, onSearch }: { workspace: MyWorkspace; onSearch: () => void }) {
   const invitations = useMyInvitations()
   const pendingInvitations = invitations.data?.length ?? 0
 
   return (
     <nav aria-label="Workspace" className="flex h-full w-full flex-col bg-sidebar p-3 text-sidebar-foreground">
       <WorkspaceSwitcher current={workspace} />
+      <button
+        type="button"
+        onClick={onSearch}
+        aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+        className="mx-1 mt-3 flex items-center gap-2 rounded-lg bg-sidebar-input px-2.5 py-1.5 text-left text-[13px] text-sidebar-muted outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      >
+        <SearchIcon className="size-3.5" />
+        <span className="flex-1">Search</span>
+        <kbd className="font-sans text-[11px]">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+      </button>
       <div className="mt-3 flex flex-col gap-0.5">
         <RailLink to={`/w/${workspace.id}`} end>
           Projects
@@ -122,8 +165,8 @@ function RailProjects({ workspaceId }: { workspaceId: string }) {
     <div className="-mx-1 mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
       <input
         type="search"
-        aria-label="Search Projects"
-        placeholder="Search Projects"
+        aria-label="Filter Projects"
+        placeholder="Filter Projects"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         className="mx-1 mb-2 rounded-lg bg-sidebar-input px-2.5 py-1.5 text-[13px] text-sidebar-foreground outline-none placeholder:text-sidebar-muted focus-visible:ring-2 focus-visible:ring-sidebar-ring"
