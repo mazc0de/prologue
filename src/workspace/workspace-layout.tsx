@@ -223,6 +223,7 @@ function WorkspaceSwitcher({ current }: { current: MyWorkspace }) {
 }
 
 function AccountMenu() {
+  const { workspaceId = '' } = useParams()
   const { signOut } = useAuth()
   const profile = useProfile()
   const name = profile.data ? personName(profile.data) : ''
@@ -238,6 +239,9 @@ function AccountMenu() {
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-60">
+        <DropdownMenuItem asChild>
+          <Link to={`/w/${workspaceId}/account`}>Your account</Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link to="/invitations">Invitations</Link>
         </DropdownMenuItem>

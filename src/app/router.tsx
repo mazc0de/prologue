@@ -27,6 +27,7 @@ const routes: RouteObject[] = [
           { index: true, element: <WorkspaceHomeRoute /> },
           { path: 'members', element: <WorkspaceMembersRoute /> },
           { path: 'settings', element: <WorkspaceSettingsRoute /> },
+          { path: 'account', lazy: async () => ({ Component: (await import('@/routes/account')).AccountRoute }) },
           {
             path: 'env-access-log',
             lazy: async () => ({ Component: (await import('@/routes/env-access-log')).EnvAccessLogRoute }),
