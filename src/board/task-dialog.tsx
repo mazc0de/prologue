@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { cn } from 'cn'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Markdown } from '@/components/markdown'
+import { MarkdownEditor } from '@/components/markdown-editor'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 import {
   useBoard,
   useDeleteTask,
@@ -295,7 +294,6 @@ function Detail({ label, children }: { label: string; children: React.ReactNode 
 function Description({ projectId, task, canEdit }: { projectId: string; task: BoardTask; canEdit: boolean }) {
   const update = useUpdateTask(projectId)
   const [draft, setDraft] = useState<string | null>(null)
-  const [preview, setPreview] = useState(false)
 
   if (draft === null) {
     return (
@@ -316,39 +314,7 @@ function Description({ projectId, task, canEdit }: { projectId: string; task: Bo
 
   return (
     <section aria-label="Description" className="flex min-w-0 flex-col gap-2">
-      <div role="tablist" aria-label="Description mode" className="flex gap-1 text-small">
-        {(['Write', 'Preview'] as const).map((mode) => (
-          <button
-            key={mode}
-            role="tab"
-            type="button"
-            aria-selected={(mode === 'Preview') === preview}
-            onClick={() => setPreview(mode === 'Preview')}
-            className={cn(
-              'rounded-md px-2 py-1 font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              (mode === 'Preview') === preview && 'bg-muted text-foreground',
-            )}
-          >
-            {mode}
-          </button>
-        ))}
-      </div>
-      {preview ? (
-        <div className="min-h-40 rounded-lg border border-border p-3">
-          {draft.trim() ? <Markdown>{draft}</Markdown> : <p className="text-muted-foreground">Nothing to preview.</p>}
-        </div>
-      ) : (
-        <Textarea
-          autoFocus
-          aria-label="Description, in Markdown"
-          rows={10}
-          maxLength={20000}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Markdown: **bold**, - lists, `code`, [links](https://…)"
-          className="min-h-40 font-mono text-[13px] md:text-[13px]"
-        />
-      )}
+      <MarkdownEditor autoFocus label="Description, in Markdown" value={draft} onChange={setDraft} />
       <div className="flex gap-2">
         <Button
           size="sm"
