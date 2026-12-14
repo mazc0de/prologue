@@ -8,6 +8,7 @@ import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FormError } from '@/auth/auth-layout'
+import { ImportDialog } from '@/import/import-dialog'
 import { useCurrentUserId } from '@/data/profile'
 import {
   isAdminRole,
@@ -35,10 +36,28 @@ export function WorkspaceSettingsRoute() {
       ) : (
         <p>{workspace.name}</p>
       )}
+      {isAdminRole(workspace.role) ? <ImportSection workspaceId={workspace.id} /> : null}
       {isOwner ? <TransferOwnership workspace={workspace} /> : null}
       <SectionHeading>{isOwner ? 'Delete Workspace' : 'Leave Workspace'}</SectionHeading>
       {isOwner ? <DeleteWorkspace workspace={workspace} /> : <LeaveWorkspace workspace={workspace} />}
     </div>
+  )
+}
+
+function ImportSection({ workspaceId }: { workspaceId: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <SectionHeading>Import Projects</SectionHeading>
+      <p className="mb-3 text-pretty text-muted-foreground">
+        Bring Projects over from a JSON export of the earlier Prologue: Repository, Branches, Quick Links, Releases, Envs,
+        Credentials and Tasks. Projects whose name already exists are skipped.
+      </p>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Import from a file
+      </Button>
+      <ImportDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} />
+    </>
   )
 }
 
