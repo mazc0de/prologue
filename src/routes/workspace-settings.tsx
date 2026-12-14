@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader, SectionHeading } from '@/components/page-header'
@@ -9,6 +10,11 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { FormError } from '@/auth/auth-layout'
 import { ImportDialog } from '@/import/import-dialog'
+import { clearLastImport, loadLastImport } from '@/import/last-import'
+import { dataError } from '@/data/errors'
+import { projectKeys, useWorkspaceProjects } from '@/data/projects'
+import { supabase } from '@/lib/supabase'
+import { formatDateTime } from '@/lib/time'
 import { useCurrentUserId } from '@/data/profile'
 import {
   isAdminRole,
@@ -46,6 +52,16 @@ export function WorkspaceSettingsRoute() {
 
 function ImportSection({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false)
+  const [lastImport, setLastImport] = useState(() => loadLastImport(workspaceId))
+  const [undoing, setUndoing] = useState(false)
+  const queryClient = useQueryClient()
+  const projects = useWorkspaceProjects(workspaceId)
+  // Only Projects that still exist; any renamed since are matched by id.
+  const remaining = (lastImport?.projects ?? []).flatMap((imported) => {
+    const current = projects.data?.find((project) => project.id === imported.id)
+    return current ? [{ id: current.id, name: current.name }] : []
+  })
+
   return (
     <>
       <SectionHeading>Import Projects</SectionHeading>
@@ -53,10 +69,52 @@ function ImportSection({ workspaceId }: { workspaceId: string }) {
         Bring Projects over from a JSON export of the earlier Prologue: Repository, Branches, Quick Links, Releases, Envs,
         Credentials and Tasks. Projects whose name already exists are skipped.
       </p>
-      <Button variant="outline" onClick={() => setOpen(true)}>
-        Import from a file
-      </Button>
-      <ImportDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          Import from a file
+        </Button>
+        {lastImport && remaining.length ? (
+          <Button variant="ghost" className="text-destructive" onClick={() => setUndoing(true)}>
+            Undo last import ({remaining.length} {remaining.length === 1 ? 'Project' : 'Projects'})
+          </Button>
+        ) : null}
+      </div>
+      <ImportDialog
+        workspaceId={workspaceId}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) setLastImport(loadLastImport(workspaceId))
+        }}
+      />
+      <ConfirmDialog
+        open={undoing}
+        onOpenChange={setUndoing}
+        title={`Delete the ${remaining.length} imported ${remaining.length === 1 ? 'Project' : 'Projects'}?`}
+        description={
+          <>
+            Everything in them is deleted for everyone, including changes made since the import on{' '}
+            {lastImport ? formatDateTime(lastImport.at) : ''}, with no undo. Other Projects aren’t touched.
+          </>
+        }
+        confirmLabel="Delete imported Projects"
+        pendingLabel="Deleting…"
+        destructive
+        onConfirm={async () => {
+          try {
+            for (const project of remaining) {
+              const { error } = await supabase.rpc('delete_project', { p_project_id: project.id, p_confirm_name: project.name })
+              if (error) throw new Error(`${project.name}: ${dataError(error).message}`)
+            }
+          } finally {
+            // Refresh even after a failure, so a retry only covers the Projects still there.
+            await queryClient.invalidateQueries({ queryKey: projectKeys.list(workspaceId) })
+          }
+          clearLastImport(workspaceId)
+          setLastImport(null)
+          toast(`Deleted ${remaining.length} imported ${remaining.length === 1 ? 'Project' : 'Projects'}`)
+        }}
+      />
     </>
   )
 }

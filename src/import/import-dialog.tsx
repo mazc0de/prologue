@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { FormError } from '@/auth/auth-layout'
 import { projectKeys, useWorkspaceProjects } from '@/data/projects'
 import { parseOldExport, type ImportPlan } from '@/import/old-export'
+import { saveLastImport } from '@/import/last-import'
 import { runImport, type ImportOutcome } from '@/import/run-import'
 
 type Stage =
@@ -112,6 +113,10 @@ function Preview({
       outcomes.push(outcome)
       onProgress([...outcomes])
     })
+    saveLastImport(
+      workspaceId,
+      outcomes.flatMap((outcome) => (outcome.status === 'imported' ? [{ id: outcome.projectId, name: outcome.name }] : [])),
+    )
     await queryClient.invalidateQueries({ queryKey: projectKeys.list(workspaceId) })
     onDone(outcomes)
   }
