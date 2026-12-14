@@ -4,23 +4,9 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { callFunction } from '@/lib/functions'
-import { useCopy } from '@/hooks/use-copy'
 import { recoveryCodeCountKey, useAuth } from '@/auth/auth-context'
 import { AuthLayout, FormError } from '@/auth/auth-layout'
-
-function downloadCodes(codes: string[], email: string) {
-  const text = [
-    `Prologue Recovery Codes for ${email}`,
-    `Issued ${new Date().toISOString().slice(0, 10)}. Each code works once.`,
-    '',
-    ...codes,
-    '',
-  ].join('\n')
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
-  const link = Object.assign(document.createElement('a'), { href: url, download: 'prologue-recovery-codes.txt' })
-  link.click()
-  URL.revokeObjectURL(url)
-}
+import { RecoveryCodeList } from '@/auth/recovery-code-list'
 
 /** Issues the first set of Recovery Codes and shows them once (needs-recovery-codes). */
 export function RecoveryCodesSetup() {
@@ -28,7 +14,6 @@ export function RecoveryCodesSetup() {
   const queryClient = useQueryClient()
   const userId = session?.user.id ?? ''
   const [saved, setSaved] = useState(false)
-  const { copied, copy } = useCopy()
 
   // Issued once per visit; a query so React's double mount cannot issue two sets.
   const issued = useQuery({
@@ -71,19 +56,7 @@ export function RecoveryCodesSetup() {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
-          <ol className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg border border-border bg-card px-5 py-4 font-mono text-[14px] font-medium tabular-nums">
-            {codes.map((code) => (
-              <li key={code}>{code}</li>
-            ))}
-          </ol>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => void copy(codes.join('\n'))} className={copied ? 'text-success' : undefined}>
-              <span aria-live="polite">{copied ? 'Copied' : 'Copy all'}</span>
-            </Button>
-            <Button variant="outline" onClick={() => downloadCodes(codes, session?.user.email ?? '')}>
-              Download .txt
-            </Button>
-          </div>
+          <RecoveryCodeList codes={codes} email={session?.user.email ?? ''} />
           <Field orientation="horizontal">
             <Checkbox id="saved" checked={saved} onCheckedChange={(checked) => setSaved(checked === true)} />
             <FieldLabel htmlFor="saved" className="font-normal">
