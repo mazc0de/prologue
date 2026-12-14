@@ -8,10 +8,12 @@ import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { recoveryCodeCountKey, useAuth, useRecoveryCodeCount } from '@/auth/auth-context'
 import { FormError } from '@/auth/auth-layout'
+import { authErrorMessage, passwordProblem } from '@/auth/messages'
 import { CodeInput } from '@/auth/code-input'
 import { RecoveryCodeList } from '@/auth/recovery-code-list'
 import { useProfile, useUpdateProfile } from '@/data/profile'
 import { callFunction } from '@/lib/functions'
+import { supabase } from '@/lib/supabase'
 
 export function AccountRoute() {
   const { session, signOut } = useAuth()
@@ -23,6 +25,8 @@ export function AccountRoute() {
 
       <SectionHeading>Name</SectionHeading>
       {profile.data ? <NameForm key={profile.data.display_name} current={profile.data.display_name} /> : null}
+
+      <PasswordSection />
 
       <RecoveryCodesSection />
 
@@ -62,6 +66,118 @@ function NameForm({ current }: { current: string }) {
         </Button>
       </div>
       <FormError error={update.error} />
+    </form>
+  )
+}
+
+function PasswordSection() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <SectionHeading>Password</SectionHeading>
+      <p className="mb-3 text-pretty text-muted-foreground">
+        Change it if someone gave you a temporary one, or if it may be known to others. You stay signed in here; other
+        devices are signed out.
+      </p>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Change password
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="sm:max-w-md">{open ? <ChangePassword onDone={() => setOpen(false)} /> : null}</DialogContent>
+      </Dialog>
+    </>
+  )
+}
+
+function ChangePassword({ onDone }: { onDone: () => void }) {
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [code, setCode] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<Error | null>(null)
+  const complete = password !== '' && confirm !== '' && code.length === 6
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    if (pending || !complete) return
+    setError(null)
+    const problem = passwordProblem(password)
+    if (problem) return setError(new Error(problem))
+    if (password !== confirm) return setError(new Error('The two passwords don’t match.'))
+
+    setPending(true)
+    try {
+      // A fresh Authenticator Code first, so an unlocked, unattended session can't change the password.
+      const factors = await supabase.auth.mfa.listFactors()
+      if (factors.error) throw authErrorMessage(factors.error)
+      const factor = factors.data.totp[0]
+      if (!factor) throw new Error('No authenticator is linked to this account.')
+      const verified = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code })
+      if (verified.error) {
+        setCode('')
+        throw authErrorMessage(verified.error)
+      }
+
+      const updated = await supabase.auth.updateUser({ password })
+      if (updated.error) throw authErrorMessage(updated.error)
+      // Anyone who knew the old password is signed out everywhere else.
+      await supabase.auth.signOut({ scope: 'others' })
+      toast.success('Password changed. Other devices are signed out.')
+      onDone()
+    } catch (caught) {
+      setError(caught instanceof Error ? caught : new Error('Something went wrong. Try again.'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <form onSubmit={(event) => void submit(event)}>
+      <DialogHeader>
+        <DialogTitle>Change password</DialogTitle>
+        <DialogDescription>At least 8 characters, with letters and digits.</DialogDescription>
+      </DialogHeader>
+      <FieldGroup className="mt-4">
+        <Field>
+          <FieldLabel htmlFor="change-password">New password</FieldLabel>
+          <Input
+            id="change-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            autoFocus
+            minLength={8}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="h-9"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="change-password-confirm">Type it again</FieldLabel>
+          <Input
+            id="change-password-confirm"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirm}
+            onChange={(event) => setConfirm(event.target.value)}
+            className="h-9"
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="change-password-code">Authenticator Code</FieldLabel>
+          <CodeInput id="change-password-code" value={code} disabled={pending} onChange={setCode} />
+        </Field>
+        <FormError error={error} />
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onDone} disabled={pending}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={pending || !complete}>
+            {pending ? 'Saving…' : 'Change password'}
+          </Button>
+        </DialogFooter>
+      </FieldGroup>
     </form>
   )
 }
