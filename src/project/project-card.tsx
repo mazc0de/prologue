@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { CheckIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { PersonAvatar } from '@/components/person-avatar'
 import { TaskTray } from '@/components/task-tray/task-tray'
@@ -6,19 +7,68 @@ import type { ProjectSummary } from '@/data/projects'
 
 const MAX_AVATARS = 4
 
-/** A Project on the Workspace home: same anatomy at the same scale, so twenty compare at a glance. */
-export function ProjectCard({ workspaceId, project }: { workspaceId: string; project: ProjectSummary }) {
+const CARD =
+  'group flex flex-col gap-3 rounded-lg border border-border bg-card p-4 text-left outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50'
+
+/**
+ * A Project on the Workspace home: same anatomy at the same scale, so twenty compare at a glance.
+ * In selection mode (`onToggle`) the card is a checkbox instead of a link.
+ */
+export function ProjectCard({
+  workspaceId,
+  project,
+  selected,
+  onToggle,
+}: {
+  workspaceId: string
+  project: ProjectSummary
+  selected?: boolean
+  onToggle?: () => void
+}) {
   const inactive = project.status === 'inactive'
+  const className = cn(CARD, inactive && 'bg-muted/40 text-muted-foreground', selected && 'border-primary ring-1 ring-primary hover:border-primary')
+  if (onToggle) {
+    return (
+      // A div, not a button: the card body holds block content, which a button may not contain.
+      <div
+        role="checkbox"
+        tabIndex={0}
+        aria-checked={selected}
+        aria-label={project.name}
+        onClick={onToggle}
+        onKeyDown={(event) => {
+          if (event.key === ' ' || event.key === 'Enter') {
+            event.preventDefault()
+            onToggle()
+          }
+        }}
+        className={cn(className, 'relative cursor-pointer select-none')}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'absolute top-3 right-3 grid size-5 place-items-center rounded border border-muted-foreground/70 bg-card',
+            selected && 'border-primary bg-primary text-primary-foreground',
+          )}
+        >
+          {selected ? <CheckIcon className="size-3.5" /> : null}
+        </span>
+        <CardBody project={project} inactive={inactive} />
+      </div>
+    )
+  }
+  return (
+    <Link to={`/w/${workspaceId}/p/${project.id}`} className={className}>
+      <CardBody project={project} inactive={inactive} />
+    </Link>
+  )
+}
+
+function CardBody({ project, inactive }: { project: ProjectSummary; inactive: boolean }) {
   const extra = project.members.length - MAX_AVATARS
   return (
-    <Link
-      to={`/w/${workspaceId}/p/${project.id}`}
-      className={cn(
-        'group flex flex-col gap-3 rounded-lg border border-border bg-card p-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50',
-        inactive && 'bg-muted/40 text-muted-foreground',
-      )}
-    >
-      <div className="min-w-0">
+    <>
+      <div className="min-w-0 pr-7">
         <div className="truncate font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
           {project.name}
         </div>
@@ -47,6 +97,6 @@ export function ProjectCard({ workspaceId, project }: { workspaceId: string; pro
           </div>
         ) : null}
       </div>
-    </Link>
+    </>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { PlusIcon, SearchIcon } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn } from 'cn'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
@@ -8,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { FormError } from '@/auth/auth-layout'
 import { useWorkspaceProjects } from '@/data/projects'
 import { isAdminRole, useWorkspace } from '@/data/workspaces'
+import { BulkDeleteDialog } from '@/project/bulk-delete-dialog'
 import { NewProjectDialog } from '@/project/new-project-dialog'
 import { ProjectCard } from '@/project/project-card'
 
@@ -19,6 +21,9 @@ export function WorkspaceHomeRoute() {
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [creating, setCreating] = useState(false)
+  const [selecting, setSelecting] = useState(false)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [deleting, setDeleting] = useState(false)
 
   if (!workspace) return null
   const canCreate = isAdminRole(workspace.role)
@@ -34,6 +39,19 @@ export function WorkspaceHomeRoute() {
       p.status === tab &&
       (!needle || p.name.toLowerCase().includes(needle) || p.description.toLowerCase().includes(needle)),
   )
+  // Only Projects that still exist count as selected, so deleted ones drop out on their own.
+  const selected = all.filter((p) => selectedIds.has(p.id))
+  const toggle = (id: string) =>
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const stopSelecting = () => {
+    setSelecting(false)
+    setSelectedIds(new Set())
+  }
 
   return (
     <>
@@ -41,10 +59,17 @@ export function WorkspaceHomeRoute() {
         title={workspace.name}
         actions={
           canCreate ? (
-            <Button onClick={() => setCreating(true)}>
-              <PlusIcon data-icon="inline-start" />
-              New Project
-            </Button>
+            <div className="flex gap-2">
+              {all.length > 0 && !selecting ? (
+                <Button variant="outline" onClick={() => setSelecting(true)}>
+                  Select
+                </Button>
+              ) : null}
+              <Button onClick={() => setCreating(true)}>
+                <PlusIcon data-icon="inline-start" />
+                New Project
+              </Button>
+            </div>
           ) : null
         }
       />
@@ -79,6 +104,35 @@ export function WorkspaceHomeRoute() {
         </div>
       </div>
 
+      {selecting ? (
+        <div
+          role="toolbar"
+          aria-label="Selected Projects"
+          className="sticky top-2 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-xs"
+        >
+          <span className="mr-auto text-small font-medium tabular-nums">
+            {selected.length} selected{selected.some((p) => p.status !== tab) ? ' (some in the other tab)' : ''}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!shown.length}
+            onClick={() => setSelectedIds(new Set([...selectedIds, ...shown.map((p) => p.id)]))}
+          >
+            Select all shown
+          </Button>
+          <Button variant="ghost" size="sm" disabled={!selected.length} onClick={() => setSelectedIds(new Set())}>
+            Clear
+          </Button>
+          <Button variant="destructive" size="sm" disabled={!selected.length} onClick={() => setDeleting(true)}>
+            Delete…
+          </Button>
+          <Button variant="outline" size="sm" onClick={stopSelecting}>
+            Done
+          </Button>
+        </div>
+      ) : null}
+
       {projects.isError ? <FormError error={projects.error} /> : null}
       {projects.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -89,7 +143,13 @@ export function WorkspaceHomeRoute() {
       ) : shown.length ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((project) => (
-            <ProjectCard key={project.id} workspaceId={workspaceId} project={project} />
+            <ProjectCard
+              key={project.id}
+              workspaceId={workspaceId}
+              project={project}
+              selected={selectedIds.has(project.id)}
+              onToggle={selecting ? () => toggle(project.id) : undefined}
+            />
           ))}
         </div>
       ) : (
@@ -103,6 +163,18 @@ export function WorkspaceHomeRoute() {
       )}
 
       {canCreate ? <NewProjectDialog workspaceId={workspaceId} open={creating} onOpenChange={setCreating} /> : null}
+      {canCreate ? (
+        <BulkDeleteDialog
+          workspaceId={workspaceId}
+          projects={selected.map(({ id, name }) => ({ id, name }))}
+          open={deleting}
+          onOpenChange={setDeleting}
+          onDeleted={(count) => {
+            toast(`Deleted ${count} ${count === 1 ? 'Project' : 'Projects'}`)
+            stopSelecting()
+          }}
+        />
+      ) : null}
     </>
   )
 }
