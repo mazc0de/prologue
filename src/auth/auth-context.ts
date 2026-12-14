@@ -11,6 +11,9 @@ export type AuthContextValue = {
   error: Error | null
   retry: () => void
   signOut: () => Promise<void>
+  /** Signed in through a password reset link: set a new password once fully signed in. */
+  passwordRecovery: boolean
+  finishPasswordRecovery: () => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

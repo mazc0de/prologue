@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   over_request_rate_limit: 'Too many attempts. Wait a minute, then try again.',
   mfa_verification_failed: 'That code didn’t match. Codes change every 30 seconds; enter the current one.',
   mfa_challenge_expired: 'That code expired. Enter the current one.',
+  same_password: 'Choose a password different from your current one.',
 }
 
 export function authErrorMessage(error: { code?: string; message: string }): Error {

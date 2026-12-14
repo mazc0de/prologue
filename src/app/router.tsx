@@ -18,6 +18,7 @@ const routes: RouteObject[] = [
       // Rendered by AuthGate while signed out; redirect home once signed in.
       { path: '/sign-in' },
       { path: '/sign-up' },
+      { path: '/forgot-password' },
       { path: '/new-workspace', element: <NewWorkspaceRoute /> },
       { path: '/invitations', element: <InvitationsRoute /> },
       {

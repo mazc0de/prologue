@@ -60,7 +60,12 @@ export function SignIn() {
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <div className="flex items-baseline justify-between gap-2">
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <Link to="/forgot-password" className="text-small font-medium text-primary underline-offset-4 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <Input
               id="password"
               type="password"

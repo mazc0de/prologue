@@ -13,7 +13,7 @@ import { authErrorMessage } from '@/auth/messages'
 /** Second sign-in step: the Authenticator Code, or a Recovery Code when the phone is lost. */
 export function EnterCode() {
   const [mode, setMode] = useState<'authenticator' | 'recovery'>('authenticator')
-  const { session, signOut } = useAuth()
+  const { session, signOut, passwordRecovery } = useAuth()
 
   const footer = (
     <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -35,7 +35,8 @@ export function EnterCode() {
       title="Enter your Authenticator Code"
       description={
         <>
-          Open your authenticator app and enter the 6-digit code for Prologue
+          {passwordRecovery ? 'Before choosing a new password, open' : 'Open'} your authenticator app and enter the 6-digit
+          code for Prologue
           {session?.user.email ? (
             <>
               {' '}
