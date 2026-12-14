@@ -30,6 +30,7 @@ import type { ProjectMember } from '@/data/projects'
 import { formatDate } from '@/lib/time'
 import { PRIORITIES } from '@/board/priority'
 import { DueDate, LabelChip, PriorityMark } from '@/board/task-meta'
+import { TaskComments } from '@/board/task-comments'
 
 const NO_ASSIGNEE = 'none'
 
@@ -142,7 +143,10 @@ function TaskBody({
       )}
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <Description projectId={projectId} task={task} canEdit={canEdit} />
+        <div className="flex min-w-0 flex-col gap-6">
+          <Description projectId={projectId} task={task} canEdit={canEdit} />
+          <TaskComments projectId={projectId} taskId={task.id} canEdit={canEdit} />
+        </div>
 
         <dl className="flex flex-col gap-4 text-small">
           <Detail label="Column">

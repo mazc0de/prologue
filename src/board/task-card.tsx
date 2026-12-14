@@ -1,4 +1,5 @@
 import { forwardRef, type HTMLAttributes } from 'react'
+import { MessageSquareIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { PersonAvatar } from '@/components/person-avatar'
 import type { BoardTask, Label } from '@/data/board'
@@ -39,10 +40,17 @@ export const TaskCard = forwardRef<HTMLDivElement, TaskCardProps>(function TaskC
           ))}
         </div>
       ) : null}
-      {showPriority || task.due_date || assigneeName ? (
+      {showPriority || task.due_date || task.commentCount || assigneeName ? (
         <div className="flex items-center gap-3">
           {showPriority ? <PriorityMark priority={task.priority} /> : null}
           {task.due_date ? <DueDate date={task.due_date} done={done} /> : null}
+          {task.commentCount ? (
+            <span className="flex items-center gap-1 text-small text-muted-foreground tabular-nums">
+              <MessageSquareIcon className="size-3.5" aria-hidden />
+              {task.commentCount}
+              <span className="sr-only">{task.commentCount === 1 ? 'comment' : 'comments'}</span>
+            </span>
+          ) : null}
           {assigneeName ? (
             <span className="ml-auto" title={`Assignee: ${assigneeName}`}>
               <PersonAvatar name={assigneeName} className="size-6 text-[10px]" />

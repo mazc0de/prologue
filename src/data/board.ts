@@ -9,6 +9,9 @@ export type TaskPriority = Database['public']['Enums']['task_priority']
 export const boardKeys = {
   board: (projectId: string) => ['board', projectId] as const,
   labels: (projectId: string) => ['labels', projectId] as const,
+  /** Without a taskId: every Task's comments on the Board. */
+  comments: (projectId: string, taskId?: string) =>
+    (taskId ? ['task-comments', projectId, taskId] : ['task-comments', projectId]) as readonly string[],
 }
 
 export type BoardColumn = { id: string; name: string; position: number; is_done: boolean }
@@ -23,6 +26,7 @@ export type BoardTask = {
   position: number
   created_at: string
   labelIds: string[]
+  commentCount: number
 }
 
 /** A Project's Columns and Tasks, each in Board order. */
@@ -38,7 +42,7 @@ export function useBoard(projectId: string) {
           .order('position'),
         supabase
           .from('tasks')
-          .select('id, column_id, title, description, assignee_id, priority, due_date, position, created_at, task_labels(label_id)')
+          .select('id, column_id, title, description, assignee_id, priority, due_date, position, created_at, task_labels(label_id), task_comments(count)')
           .eq('project_id', projectId)
           .order('position'),
       ])
@@ -46,9 +50,10 @@ export function useBoard(projectId: string) {
       if (tasks.error) throw dataError(tasks.error)
       return {
         columns: columns.data as BoardColumn[],
-        tasks: tasks.data.map(({ task_labels, ...task }) => ({
+        tasks: tasks.data.map(({ task_labels, task_comments, ...task }) => ({
           ...task,
           labelIds: task_labels.map((link) => link.label_id),
+          commentCount: task_comments[0]?.count ?? 0,
         })) as BoardTask[],
       }
     },
@@ -59,7 +64,7 @@ export function useBoard(projectId: string) {
 // Realtime: any change on this Board refetches it (HANDOFF "Board updates in realtime")
 // ---------------------------------------------------------------------------
 
-const REALTIME_TABLES = ['tasks', 'board_columns', 'labels', 'task_labels'] as const
+const REALTIME_TABLES = ['tasks', 'board_columns', 'labels', 'task_labels', 'task_comments'] as const
 
 export function useBoardRealtime(projectId: string) {
   const queryClient = useQueryClient()
@@ -71,6 +76,7 @@ export function useBoardRealtime(projectId: string) {
       timer = window.setTimeout(() => {
         void queryClient.invalidateQueries({ queryKey: boardKeys.board(projectId) })
         void queryClient.invalidateQueries({ queryKey: boardKeys.labels(projectId) })
+        void queryClient.invalidateQueries({ queryKey: boardKeys.comments(projectId) })
       }, 150)
     }
     let channel = supabase.channel(`board:${projectId}`)
