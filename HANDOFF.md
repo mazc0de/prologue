@@ -158,6 +158,7 @@ After those: a general Activity log, notifications, JSON export, and syncing Bra
 - **Release target is free text** ("Production", "Staging", "Play Store"), with earlier targets suggested. **Running now** is the newest Release per target (case-insensitive), by release date then creation time.
 - **Notes are written by Editors, read by Viewers.** Saving is refused if someone else saved the Note after it was opened (matched on `updated_at`), so nobody overwrites anyone silently. `updated_by` is stamped by a trigger.
 - **Search** (`search_workspace`) is `security invoker`, so RLS decides every row. Case-insensitive substring match, at least 2 characters, up to 8 results per kind and 60 in all. It never matches secret Credential fields or Env contents (Env names only). Cmd+K on macOS, Ctrl+K elsewhere. A Quick Link result opens its URL in a new tab.
+- **Import from the earlier Prologue** (Settings → Import Projects, Owners/Admins): reads its JSON export in the browser, previews, then creates each Project as the user (old "environments" become Branches, Releases with the environment as target, Envs via save-env, and Credentials; empty non-default Columns are dropped; tags and other Project Members are not imported). Same-name Projects are skipped. **Undo last import** deletes the Projects it created; the list lives in that browser's localStorage.
 - **Task comments:** Markdown, up to 5,000 characters. Editors comment; authors edit and delete their own; Workspace Owners and Admins can delete any comment but not edit it; Viewers read.
 
 ## Next
