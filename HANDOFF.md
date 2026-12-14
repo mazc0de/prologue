@@ -165,7 +165,7 @@ After those: a general Activity log, notifications, JSON export, and syncing Bra
 1. **Click through everything with two accounts** (second one: Supabase dashboard → Authentication → Users → Add user, "Auto Confirm User"). Steps 5–8 and Phase 2 have only been typechecked, linted, unit-tested and built; nothing past sign-in has been seen running.
 2. Run the RLS tests on a local stack: `pnpm db:start && pnpm test:db` (needs Docker). They pass on PGlite only.
 3. Re-run `/impeccable document` to refresh `DESIGN.md` from the real screens, then `/impeccable critique` on the Workspace home, Project Overview and Board.
-4. Built after the first pass, also not clicked through yet: the account page (`/w/:id/account`: display name, Recovery Code count, new set with a fresh code) and password reset (`/forgot-password`; the reset link asks for the Authenticator Code before the new password).
+4. Built after the first pass, also not clicked through yet: the account page (`/w/:id/account`: display name, change password with a fresh Authenticator Code, Recovery Code count, new set with a fresh code) and password reset (`/forgot-password`; the reset link asks for the Authenticator Code before the new password).
 5. After Phase 2 (per Scope): Activity log, notifications, JSON export, Branch sync from GitHub. Ask the user before starting.
 6. Email: keep **Confirm email ON** (Invitations match the token's email, so unconfirmed sign-ups could claim someone else's Invitation). Without SMTP (user's choice, 2026-12-14), teammates get accounts from the dashboard (Add user, Auto Confirm User) and Forgot password only reaches Supabase organisation members. Custom SMTP (e.g. Resend) removes both limits.
 
