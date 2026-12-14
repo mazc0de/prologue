@@ -14,13 +14,14 @@ This is a **from-scratch rebuild**. An earlier version lives in `../prologue-OLD
 | Git | ✅ `main` pushed to `github.com/mazc0de/prologue`. One commit per build step. |
 | Design direction | ✅ "Seed tray" chosen via impeccable. `PRODUCT.md`, `DESIGN.md` (seed: re-run `/impeccable document` after the first screens exist), direction contract in `.impeccable/surfaces/`, logo kit in `brand/`. Skills installed in `.claude/skills/`. |
 | Frontend scaffold | ✅ Vite 8 + React 19 + TS 7, Tailwind v4, shadcn/ui (radix-nova), TanStack Query, React Router 8. Theme from `DESIGN.md` in `src/index.css`; `Mark`, `TaskTray`, `Fact` components; dev-only preview at `/dev/theme` (`?scheme=dark`). |
-| Database | ✅ Pushed to the Supabase project. `supabase/migrations/` (schema, RLS, RPCs), `supabase/functions/` (reveal-env, save-env, recovery-codes, redeem-recovery-code, reset-authenticator), RLS tests in `supabase/tests/database/`. The 41 RLS tests pass on PGlite with stubbed `auth.*`; run `pnpm db:start && pnpm test:db` once Docker is up. |
+| Database | ✅ Pushed to the Supabase project. `supabase/migrations/` (schema, RLS, RPCs), `supabase/functions/` (reveal-env, save-env, recovery-codes, redeem-recovery-code, reset-authenticator), RLS tests in `supabase/tests/database/`. The 77 RLS tests (41 MVP + 36 Phase 2, one file per feature) pass on PGlite with stubbed `auth.*`; run `pnpm db:start && pnpm test:db` once Docker is up. |
 | Auth (step 4) | ✅ Verified by the user: sign-up, email confirmation, authenticator, Recovery Codes and sign-in work against the real project. `src/auth/`: one `AuthGate` renders the sign-in step in place, so deep links survive. Remember-device storage in `src/lib/auth-storage.ts`. |
 | Workspaces & Invitations (step 5) | ✅ Written, ⚠️ needs a click-through with two accounts. `src/data/` (typed queries, `pnpm db:types` regenerates `src/lib/database.types.ts`), `src/workspace/` (app shell: charcoal rail, Workspace switcher, account menu; Sheet below lg), routes `/` (last-used Workspace or onboarding), `/new-workspace`, `/invitations`, `/w/:id` (Projects placeholder), `/w/:id/members` (invite, roles, remove, reset authenticator, pending Invitations), `/w/:id/settings` (rename, transfer ownership, delete by typing the name, leave). |
-| Supabase project | ✅ Ref `ilqhjzrosyxylmxhyjhp`, linked. 5 migrations pushed (2026-12-14), `ENV_ENCRYPTION_KEY` set (local copy in gitignored `supabase/functions/.env`), 5 Edge Functions deployed with `--use-api` (no Docker). Smoke test: functions answer 401 without a session; anon is denied on tables and RPCs. Dev server port is **2345**. |
+| Supabase project | ✅ Ref `ilqhjzrosyxylmxhyjhp`, linked. 10 migrations pushed (2026-12-14, Phase 2 included), `ENV_ENCRYPTION_KEY` set (local copy in gitignored `supabase/functions/.env`), 5 Edge Functions deployed with `--use-api` (no Docker). Smoke test: functions answer 401 without a session; anon is denied on tables and RPCs. Dev server port is **2345**. |
 | Projects (step 6) | ✅ Written, ⚠️ not clicked through yet. Workspace home (Active/Inactive tabs, search, Project cards with Task tray, Open Task count, avatars), Project list with trays in the rail, Project page (`src/project/`) with Overview (Repository, Branches, Quick Links, Board card, Project Members) and Members tab; edit details, Project Status, delete by typing the name. |
 | Credentials, Envs, Env Access Log (step 7) | ✅ Written, ⚠️ not clicked through yet. Credentials as Facts with masked secret fields; Envs reveal/copy/edit behind a fresh Authenticator Code (`src/project/env-dialog.tsx`, copy keeps Safari's user activation via `src/lib/clipboard.ts`); Env Access Log at `/w/:id/env-access-log` for Owners and Admins. |
 | Board (step 8) | ✅ Written, ⚠️ not clicked through yet. `src/board/`: dnd-kit drag and drop (Space + arrows from the keyboard), inline Task and Column creation, Column menu (rename, move, Done Column, delete when empty), Task dialog at `?task=<id>` (Markdown description, Assignee, Priority, Labels, due date), Labels dialog, realtime refetch. |
+| Phase 2 | ✅ Written and pushed to the database, ⚠️ not clicked through yet. **Release log** (Releases tab: Running now per target + the log; Running now card on Overview), **Notes** (Notes tab, list beside the open Note at `notes/:noteId`, Write/Preview editor), **Cmd+K search** (`src/search/`, `search_workspace` RPC; rail Search button, mobile header icon), **Task comments** (in the Task dialog, realtime, count on Task cards). |
 | Vercel | ❌ Not created. |
 
 ## Working with the user
@@ -102,7 +103,7 @@ This is a **from-scratch rebuild**. An earlier version lives in `../prologue-OLD
 
 - Exactly one Board per Project. Columns are customisable, and one of them is marked as the Done Column.
 - **Task fields:** title, markdown description, at most one Assignee (a Project Member), Priority (Low, Medium, High, Urgent), Labels (specific to the Project), and a due date.
-- No Task comments in the MVP.
+- No Task comments in the MVP; they arrived in Phase 2.
 - The Board updates in realtime.
 
 ### Navigation
@@ -122,10 +123,10 @@ This is a **from-scratch rebuild**. An earlier version lives in `../prologue-OLD
 **MVP:** Auth (mandatory authenticator setup, Recovery Codes, authenticator reset), Workspaces + Invitations + Workspace Roles, Projects (Overview, Branches, Quick Links, Credentials, Envs + Env Access Log, Members, Project Status), Board.
 
 **Phase 2, in this order:**
-1. Release log: which version is running where, with notes.
-2. Notes: markdown pages per Project.
-3. Cmd+K global search.
-4. Task comments.
+1. ✅ Release log: which version is running where, with notes.
+2. ✅ Notes: markdown pages per Project.
+3. ✅ Cmd+K global search.
+4. ✅ Task comments.
 
 After those: a general Activity log, notifications, JSON export, and syncing Branches from GitHub.
 
@@ -153,14 +154,20 @@ After those: a general Activity log, notifications, JSON export, and syncing Bra
 - **Invitations send no email** (user, 2026-12-14): the Invitation shows up once the invitee signs in with that address; the inviter tells them. Revisit with SMTP/Resend later.
 - **Deleting a Workspace** asks for its name to be typed, like a Project, because it deletes every Project in it.
 - **Edge Functions run with `verify_jwt = false`** and verify the caller themselves (`getClaims`), which works with the asymmetric JWT signing keys new projects use. Functions use explicit `service_role` grants, so "Grant API access to new tables automatically" stays off in the project.
+- **Every new table starts with `revoke all … from anon, authenticated`** before its grants. Default privileges can hand out `all`, which would silently override column grants (the PGlite runner simulates that worst case; it caught `releases`, fixed in `20261214000210`).
+- **Release target is free text** ("Production", "Staging", "Play Store"), with earlier targets suggested. **Running now** is the newest Release per target (case-insensitive), by release date then creation time.
+- **Notes are written by Editors, read by Viewers.** Saving is refused if someone else saved the Note after it was opened (matched on `updated_at`), so nobody overwrites anyone silently. `updated_by` is stamped by a trigger.
+- **Search** (`search_workspace`) is `security invoker`, so RLS decides every row. Case-insensitive substring match, at least 2 characters, up to 8 results per kind and 60 in all. It never matches secret Credential fields or Env contents (Env names only). Cmd+K on macOS, Ctrl+K elsewhere. A Quick Link result opens its URL in a new tab.
+- **Task comments:** Markdown, up to 5,000 characters. Editors comment; authors edit and delete their own; Workspace Owners and Admins can delete any comment but not edit it; Viewers read.
 
 ## Next
 
-1. **Click through everything with two accounts** (second one: Supabase dashboard → Authentication → Users → Add user, "Auto Confirm User"). Steps 5–8 have only been typechecked, linted and built; nothing past sign-in has been seen running.
+1. **Click through everything with two accounts** (second one: Supabase dashboard → Authentication → Users → Add user, "Auto Confirm User"). Steps 5–8 and Phase 2 have only been typechecked, linted, unit-tested and built; nothing past sign-in has been seen running.
 2. Run the RLS tests on a local stack: `pnpm db:start && pnpm test:db` (needs Docker). They pass on PGlite only.
 3. Re-run `/impeccable document` to refresh `DESIGN.md` from the real screens, then `/impeccable critique` on the Workspace home, Project Overview and Board.
 4. Built after the first pass, also not clicked through yet: the account page (`/w/:id/account`: display name, Recovery Code count, new set with a fresh code) and password reset (`/forgot-password`; the reset link asks for the Authenticator Code before the new password).
-5. Later: Vercel deploy (add its URL to Supabase Auth redirect URLs), custom SMTP before inviting people outside the Supabase organisation.
+5. After Phase 2 (per Scope): Activity log, notifications, JSON export, Branch sync from GitHub. Ask the user before starting.
+6. Later: Vercel deploy (add its URL to Supabase Auth redirect URLs), custom SMTP before inviting people outside the Supabase organisation.
 
 ## Blocking inputs (ask the user)
 
