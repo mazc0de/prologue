@@ -46,6 +46,17 @@ const routes: RouteObject[] = [
                 path: 'releases',
                 lazy: async () => ({ Component: (await import('@/routes/project-releases')).ProjectReleasesRoute }),
               },
+              {
+                path: 'notes',
+                lazy: async () => ({ Component: (await import('@/routes/project-notes')).ProjectNotesRoute }),
+                children: [
+                  {
+                    index: true,
+                    lazy: async () => ({ Component: (await import('@/routes/project-notes')).ProjectNotesIndexRoute }),
+                  },
+                  { path: ':noteId', lazy: async () => ({ Component: (await import('@/routes/project-note')).ProjectNoteRoute }) },
+                ],
+              },
               { path: 'envs', lazy: async () => ({ Component: (await import('@/routes/project-envs')).ProjectEnvsRoute }) },
               {
                 path: 'credentials',

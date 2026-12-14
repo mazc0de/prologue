@@ -25,6 +25,7 @@ const TABS = [
   { to: '', label: 'Overview', end: true },
   { to: 'board', label: 'Board' },
   { to: 'releases', label: 'Releases' },
+  { to: 'notes', label: 'Notes' },
   { to: 'envs', label: 'Envs' },
   { to: 'credentials', label: 'Credentials' },
   { to: 'members', label: 'Members' },
@@ -146,7 +147,7 @@ function ProjectHeader({ context }: { context: ProjectContext }) {
         title={`Delete ${project.name}?`}
         description={
           <>
-            Its Branches, Quick Links, Credentials, Envs and Board are deleted for everyone, with no undo. Marking it
+            Its Branches, Quick Links, Credentials, Envs, Releases, Notes and Board are deleted for everyone, with no undo. Marking it
             Inactive keeps everything. Type the Project name to confirm.
           </>
         }
