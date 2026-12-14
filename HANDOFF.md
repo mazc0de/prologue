@@ -22,7 +22,7 @@ This is a **from-scratch rebuild**. An earlier version lives in `../prologue-OLD
 | Credentials, Envs, Env Access Log (step 7) | ✅ Written, ⚠️ not clicked through yet. Credentials as Facts with masked secret fields; Envs reveal/copy/edit behind a fresh Authenticator Code (`src/project/env-dialog.tsx`, copy keeps Safari's user activation via `src/lib/clipboard.ts`); Env Access Log at `/w/:id/env-access-log` for Owners and Admins. |
 | Board (step 8) | ✅ Written, ⚠️ not clicked through yet. `src/board/`: dnd-kit drag and drop (Space + arrows from the keyboard), inline Task and Column creation, Column menu (rename, move, Done Column, delete when empty), Task dialog at `?task=<id>` (Markdown description, Assignee, Priority, Labels, due date), Labels dialog, realtime refetch. |
 | Phase 2 | ✅ Written and pushed to the database, ⚠️ not clicked through yet. **Release log** (Releases tab: Running now per target + the log; Running now card on Overview), **Notes** (Notes tab, list beside the open Note at `notes/:noteId`, Write/Preview editor), **Cmd+K search** (`src/search/`, `search_workspace` RPC; rail Search button, mobile header icon), **Task comments** (in the Task dialog, realtime, count on Task cards). |
-| Vercel | ❌ Not created. |
+| Vercel | ✅ https://prologue-app.vercel.app (auto-deploys `main`). `vercel.json`: SPA rewrite, CSP and security headers. Supabase Auth `site_url` and redirect URLs point at it (localhost kept for dev). |
 
 ## Working with the user
 
@@ -167,7 +167,7 @@ After those: a general Activity log, notifications, JSON export, and syncing Bra
 3. Re-run `/impeccable document` to refresh `DESIGN.md` from the real screens, then `/impeccable critique` on the Workspace home, Project Overview and Board.
 4. Built after the first pass, also not clicked through yet: the account page (`/w/:id/account`: display name, Recovery Code count, new set with a fresh code) and password reset (`/forgot-password`; the reset link asks for the Authenticator Code before the new password).
 5. After Phase 2 (per Scope): Activity log, notifications, JSON export, Branch sync from GitHub. Ask the user before starting.
-6. Later: Vercel deploy (add its URL to Supabase Auth redirect URLs), custom SMTP before inviting people outside the Supabase organisation.
+6. Email: keep **Confirm email ON** (Invitations match the token's email, so unconfirmed sign-ups could claim someone else's Invitation). Without SMTP (user's choice, 2026-12-14), teammates get accounts from the dashboard (Add user, Auto Confirm User) and Forgot password only reaches Supabase organisation members. Custom SMTP (e.g. Resend) removes both limits.
 
 ## Blocking inputs (ask the user)
 
