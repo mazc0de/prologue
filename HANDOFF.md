@@ -159,7 +159,7 @@ After those: a general Activity log, notifications, JSON export, and syncing Bra
 1. **Click through everything with two accounts** (second one: Supabase dashboard → Authentication → Users → Add user, "Auto Confirm User"). Steps 5–8 have only been typechecked, linted and built; nothing past sign-in has been seen running.
 2. Run the RLS tests on a local stack: `pnpm db:start && pnpm test:db` (needs Docker). They pass on PGlite only.
 3. Re-run `/impeccable document` to refresh `DESIGN.md` from the real screens, then `/impeccable critique` on the Workspace home, Project Overview and Board.
-4. Not built yet: replacing Recovery Codes from the account menu (the `recovery-codes` function already takes a code for this), editing your display name after onboarding, a "Forgot password" flow.
+4. Built after the first pass, also not clicked through yet: the account page (`/w/:id/account`: display name, Recovery Code count, new set with a fresh code) and password reset (`/forgot-password`; the reset link asks for the Authenticator Code before the new password).
 5. Later: Vercel deploy (add its URL to Supabase Auth redirect URLs), custom SMTP before inviting people outside the Supabase organisation.
 
 ## Blocking inputs (ask the user)
