@@ -1,0 +1,3 @@
+# Two-level access: Workspace, then Project
+
+People join a Workspace first (by Invitation, with a Workspace Role of Owner, Admin or Member) and are then added to individual Projects as Editor or Viewer. A Member sees only the Projects they were added to; Owners and Admins see and edit every Project in the Workspace. We chose this over "every Workspace member sees every Project" because Projects hold Envs and Credentials, so visibility must stay as narrow as the work each person does, and over per-Project-only membership (the earlier Prologue) because a team needs one place to invite people once and group its Projects.
