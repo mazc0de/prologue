@@ -8,13 +8,8 @@ import { WorkspaceHomeRoute } from '@/routes/workspace-home'
 import { WorkspaceMembersRoute } from '@/routes/workspace-members'
 import { WorkspaceSettingsRoute } from '@/routes/workspace-settings'
 import { WorkspaceLayout } from '@/workspace/workspace-layout'
-import { ProjectLayout } from '@/project/project-layout'
-import { ProjectMembersRoute } from '@/routes/project-members'
-import { ProjectCredentialsRoute } from '@/routes/project-credentials'
-import { ProjectEnvsRoute } from '@/routes/project-envs'
-import { EnvAccessLogRoute } from '@/routes/env-access-log'
-import { ProjectOverviewRoute } from '@/routes/project-overview'
 
+// Project pages load on demand: the Board alone brings drag and drop and Markdown.
 const routes: RouteObject[] = [
   {
     element: <AuthGate />,
@@ -32,15 +27,25 @@ const routes: RouteObject[] = [
           { index: true, element: <WorkspaceHomeRoute /> },
           { path: 'members', element: <WorkspaceMembersRoute /> },
           { path: 'settings', element: <WorkspaceSettingsRoute /> },
-          { path: 'env-access-log', element: <EnvAccessLogRoute /> },
+          {
+            path: 'env-access-log',
+            lazy: async () => ({ Component: (await import('@/routes/env-access-log')).EnvAccessLogRoute }),
+          },
           {
             path: 'p/:projectId',
-            element: <ProjectLayout />,
+            lazy: async () => ({ Component: (await import('@/project/project-layout')).ProjectLayout }),
             children: [
-              { index: true, element: <ProjectOverviewRoute /> },
-              { path: 'envs', element: <ProjectEnvsRoute /> },
-              { path: 'credentials', element: <ProjectCredentialsRoute /> },
-              { path: 'members', element: <ProjectMembersRoute /> },
+              {
+                index: true,
+                lazy: async () => ({ Component: (await import('@/routes/project-overview')).ProjectOverviewRoute }),
+              },
+              { path: 'board', lazy: async () => ({ Component: (await import('@/routes/project-board')).ProjectBoardRoute }) },
+              { path: 'envs', lazy: async () => ({ Component: (await import('@/routes/project-envs')).ProjectEnvsRoute }) },
+              {
+                path: 'credentials',
+                lazy: async () => ({ Component: (await import('@/routes/project-credentials')).ProjectCredentialsRoute }),
+              },
+              { path: 'members', lazy: async () => ({ Component: (await import('@/routes/project-members')).ProjectMembersRoute }) },
             ],
           },
         ],
