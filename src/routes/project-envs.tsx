@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { LockIcon, MoreHorizontalIcon, PlusIcon } from 'lucide-react'
+import { LockIcon, MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { EmptyIcon } from '@/components/empty-icon'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -64,9 +66,13 @@ export function ProjectEnvsRoute() {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => setOpen({ env, mode: 'edit' })}>Edit</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => setOpen({ env, mode: 'edit' })}>
+                        <PencilIcon />
+                        Edit
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(env)}>
+                        <Trash2Icon />
                         Delete
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -78,6 +84,7 @@ export function ProjectEnvsRoute() {
         </ul>
       ) : envs.isSuccess ? (
         <div className="rounded-lg border border-dashed border-border px-6 py-10 text-center">
+          <EmptyIcon icon={DOMAIN_ICONS.env} />
           <p className="font-semibold">No Envs yet</p>
           <p className="mx-auto mt-1 max-w-md text-pretty text-muted-foreground">
             {canEdit ? 'Add one per deployment, such as Production and Staging.' : 'Editors add them here.'}

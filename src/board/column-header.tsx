@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
@@ -79,15 +79,23 @@ export function ColumnHeader({ projectId, column, columns, index, count, canEdit
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem onSelect={() => setRenaming(true)}>Rename</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setRenaming(true)}>
+              <PencilIcon />
+              Rename
+            </DropdownMenuItem>
             <DropdownMenuItem disabled={index === 0} onSelect={() => move(-1)}>
+              <ArrowLeftIcon />
               Move left
             </DropdownMenuItem>
             <DropdownMenuItem disabled={index === columns.length - 1} onSelect={() => move(1)}>
+              <ArrowRightIcon />
               Move right
             </DropdownMenuItem>
             {!column.is_done ? (
-              <DropdownMenuItem onSelect={() => setDone.mutate(column.id, { onError })}>Make it the Done Column</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setDone.mutate(column.id, { onError })}>
+                <CircleCheckIcon />
+                Make it the Done Column
+              </DropdownMenuItem>
             ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -95,6 +103,7 @@ export function ColumnHeader({ projectId, column, columns, index, count, canEdit
               disabled={column.is_done}
               onSelect={() => (count ? toast.error('Move or delete its Tasks first.') : setDeleting(true))}
             >
+              <Trash2Icon />
               Delete Column
             </DropdownMenuItem>
           </DropdownMenuContent>

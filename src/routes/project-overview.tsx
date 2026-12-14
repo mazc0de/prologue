@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { MoreHorizontalIcon, PlusIcon } from 'lucide-react'
+import { MoreHorizontalIcon, PencilIcon, PlusIcon, Trash2Icon, type LucideIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
 import { Fact, FactCopyAction, FactLinkAction } from '@/components/fact/fact'
 import { PersonAvatar } from '@/components/person-avatar'
 import { TaskTray } from '@/components/task-tray/task-tray'
@@ -47,10 +48,11 @@ export function ProjectOverviewRoute() {
   )
 }
 
-function SectionHead({ title, count, action }: { title: string; count?: number; action?: ReactNode }) {
+function SectionHead({ title, icon: Icon, count, action }: { title: string; icon: LucideIcon; count?: number; action?: ReactNode }) {
   return (
     <div className="mt-5 mb-1.5 flex min-h-7 items-center justify-between first:mt-0">
-      <h2 className="text-section text-muted-foreground">
+      <h2 className="flex items-center gap-1.5 text-section text-muted-foreground">
+        <Icon aria-hidden className="size-4" />
         {title}
         {count !== undefined ? <span className="tabular-nums"> · {count}</span> : null}
       </h2>
@@ -93,8 +95,12 @@ function EditableFact({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={onEdit}>Edit</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onEdit}>
+            <PencilIcon />
+            Edit
+          </DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2Icon />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -112,7 +118,7 @@ function RepositorySection() {
   const url = project.repository_url
   return (
     <section>
-      <SectionHead title="Repository" />
+      <SectionHead title="Repository" icon={DOMAIN_ICONS.repository} />
       {url ? (
         <Fact
           mono
@@ -149,6 +155,7 @@ function BranchesSection() {
     <section>
       <SectionHead
         title="Branches"
+        icon={DOMAIN_ICONS.branch}
         count={list.length}
         action={canEdit ? <AddButton label="Add Branch" onClick={() => setEditing('new')} /> : null}
       />
@@ -219,6 +226,7 @@ function QuickLinksSection() {
     <section>
       <SectionHead
         title="Quick Links"
+        icon={DOMAIN_ICONS.quickLink}
         count={list.length}
         action={canEdit ? <AddButton label="Add Quick Link" onClick={() => setEditing('new')} /> : null}
       />
@@ -280,7 +288,10 @@ function BoardCard() {
   return (
     <section className="rounded-lg border border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-section text-muted-foreground">Board</h2>
+        <h2 className="flex items-center gap-1.5 text-section text-muted-foreground">
+          <DOMAIN_ICONS.board aria-hidden className="size-4" />
+          Board
+        </h2>
         <Link to="board" className="text-small font-medium text-primary underline-offset-4 hover:underline">
           Open Board
         </Link>
@@ -311,7 +322,10 @@ function ReleasesCard() {
   return (
     <section className="rounded-lg border border-border bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-section text-muted-foreground">Running now</h2>
+        <h2 className="flex items-center gap-1.5 text-section text-muted-foreground">
+          <DOMAIN_ICONS.release aria-hidden className="size-4" />
+          Running now
+        </h2>
         <Link to="releases" className="text-small font-medium text-primary underline-offset-4 hover:underline">
           Releases
         </Link>
@@ -332,7 +346,8 @@ function MembersCard() {
   return (
     <section className="rounded-lg border border-border bg-card p-4">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-section text-muted-foreground">
+        <h2 className="flex items-center gap-1.5 text-section text-muted-foreground">
+          <DOMAIN_ICONS.members aria-hidden className="size-4" />
           Project Members <span className="tabular-nums">· {list.length}</span>
         </h2>
         <Link to="members" className="text-small font-medium text-primary underline-offset-4 hover:underline">

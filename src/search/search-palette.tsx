@@ -1,19 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Command as CommandPrimitive } from 'cmdk'
-import {
-  BracesIcon,
-  ExternalLinkIcon,
-  FileTextIcon,
-  FolderIcon,
-  GitBranchIcon,
-  KeyRoundIcon,
-  LinkIcon,
-  RocketIcon,
-  SearchIcon,
-  SquareCheckIcon,
-  type LucideIcon,
-} from 'lucide-react'
+import { ExternalLinkIcon, SearchIcon, type LucideIcon } from 'lucide-react'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useWorkspaceProjects } from '@/data/projects'
@@ -22,14 +11,14 @@ import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { groupResults, SEARCH_GROUPS, searchTarget } from '@/search/search-target'
 
 const ICONS: Record<SearchKind, LucideIcon> = {
-  project: FolderIcon,
-  task: SquareCheckIcon,
-  note: FileTextIcon,
-  release: RocketIcon,
-  credential: KeyRoundIcon,
-  env: BracesIcon,
-  branch: GitBranchIcon,
-  quick_link: LinkIcon,
+  project: DOMAIN_ICONS.project,
+  task: DOMAIN_ICONS.task,
+  note: DOMAIN_ICONS.note,
+  release: DOMAIN_ICONS.release,
+  credential: DOMAIN_ICONS.credential,
+  env: DOMAIN_ICONS.env,
+  branch: DOMAIN_ICONS.branch,
+  quick_link: DOMAIN_ICONS.quickLink,
 }
 
 /** Cmd+K: search everything you can see in this Workspace and jump to it. */

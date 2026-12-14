@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { CirclePauseIcon, CirclePlayIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from 'cn'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,13 +23,13 @@ import type { ProjectContext } from '@/project/project-context'
 import { StatusPill } from '@/project/status-pill'
 
 const TABS = [
-  { to: '', label: 'Overview', end: true },
-  { to: 'board', label: 'Board' },
-  { to: 'releases', label: 'Releases' },
-  { to: 'notes', label: 'Notes' },
-  { to: 'envs', label: 'Envs' },
-  { to: 'credentials', label: 'Credentials' },
-  { to: 'members', label: 'Members' },
+  { to: '', label: 'Overview', icon: DOMAIN_ICONS.overview, end: true },
+  { to: 'board', label: 'Board', icon: DOMAIN_ICONS.board },
+  { to: 'releases', label: 'Releases', icon: DOMAIN_ICONS.release },
+  { to: 'notes', label: 'Notes', icon: DOMAIN_ICONS.note },
+  { to: 'envs', label: 'Envs', icon: DOMAIN_ICONS.env },
+  { to: 'credentials', label: 'Credentials', icon: DOMAIN_ICONS.credential },
+  { to: 'members', label: 'Members', icon: DOMAIN_ICONS.members },
 ] as const
 
 /** `/w/:workspaceId/p/:projectId`: title block, tabs, then the tab's content (DESIGN.md "Layout"). */
@@ -71,12 +72,17 @@ export function ProjectLayout() {
             end={'end' in tab}
             className={({ isActive }) =>
               cn(
-                '-mb-px border-b-2 border-transparent px-2.5 pt-1 pb-2.5 text-[13.5px] font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline',
+                '-mb-px flex items-center gap-1.5 border-b-2 border-transparent px-2.5 pt-1 pb-2.5 text-[13.5px] font-medium whitespace-nowrap text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:underline',
                 isActive && 'border-primary text-foreground',
               )
             }
           >
-            {tab.label}
+            {({ isActive }) => (
+              <>
+                <tab.icon aria-hidden className={cn('size-4 shrink-0', isActive && 'text-primary')} />
+                {tab.label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
@@ -111,7 +117,10 @@ function ProjectHeader({ context }: { context: ProjectContext }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuItem onSelect={() => setDialog('edit')}>Edit details</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setDialog('edit')}>
+              <PencilIcon />
+              Edit details
+            </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() =>
                 update.mutate(
@@ -123,12 +132,14 @@ function ProjectHeader({ context }: { context: ProjectContext }) {
                 )
               }
             >
+              {inactive ? <CirclePlayIcon /> : <CirclePauseIcon />}
               {inactive ? 'Mark Active' : 'Mark Inactive'}
             </DropdownMenuItem>
             {isWorkspaceAdmin ? (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onSelect={() => setDialog('delete')}>
+                  <Trash2Icon />
                   Delete Project
                 </DropdownMenuItem>
               </>

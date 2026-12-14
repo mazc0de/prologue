@@ -1,0 +1,35 @@
+import {
+  BracesIcon,
+  FileTextIcon,
+  FolderGit2Icon,
+  FolderIcon,
+  GitBranchIcon,
+  KeyRoundIcon,
+  LayoutDashboardIcon,
+  LinkIcon,
+  RocketIcon,
+  ScrollTextIcon,
+  SettingsIcon,
+  SquareCheckIcon,
+  SquareKanbanIcon,
+  UsersIcon,
+  type LucideIcon,
+} from 'lucide-react'
+
+/** One icon per GLOSSARY concept, used everywhere it appears: rail, tabs, sections, search results. */
+export const DOMAIN_ICONS = {
+  project: FolderIcon,
+  overview: LayoutDashboardIcon,
+  board: SquareKanbanIcon,
+  task: SquareCheckIcon,
+  release: RocketIcon,
+  note: FileTextIcon,
+  env: BracesIcon,
+  credential: KeyRoundIcon,
+  members: UsersIcon,
+  repository: FolderGit2Icon,
+  branch: GitBranchIcon,
+  quickLink: LinkIcon,
+  envAccessLog: ScrollTextIcon,
+  settings: SettingsIcon,
+} satisfies Record<string, LucideIcon>

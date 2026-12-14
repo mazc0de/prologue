@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { MoreHorizontalIcon, UserMinusIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SectionHeading } from '@/components/page-header'
@@ -193,6 +193,7 @@ function MemberRow({ member, canManage }: { member: ProjectMember; canManage: bo
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
+                <UserMinusIcon />
                 Remove from Project
               </DropdownMenuItem>
             </DropdownMenuContent>

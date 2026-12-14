@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { Undo2Icon, UploadIcon } from 'lucide-react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader, SectionHeading } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
@@ -71,10 +72,12 @@ function ImportSection({ workspaceId }: { workspaceId: string }) {
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" onClick={() => setOpen(true)}>
+          <UploadIcon data-icon="inline-start" />
           Import from a file
         </Button>
         {lastImport && remaining.length ? (
           <Button variant="ghost" className="text-destructive" onClick={() => setUndoing(true)}>
+            <Undo2Icon data-icon="inline-start" />
             Undo last import ({remaining.length} {remaining.length === 1 ? 'Project' : 'Projects'})
           </Button>
         ) : null}

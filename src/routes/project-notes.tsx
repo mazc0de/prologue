@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { PlusIcon } from 'lucide-react'
 import { cn } from 'cn'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { EmptyIcon } from '@/components/empty-icon'
 import { Button } from '@/components/ui/button'
 import { FormError } from '@/auth/auth-layout'
 import { useCreateNote, useNotes } from '@/data/notes'
@@ -86,6 +88,7 @@ export function ProjectNotesIndexRoute() {
         <p className="text-muted-foreground">Pick a Note from the list.</p>
       ) : (
         <>
+          <EmptyIcon icon={DOMAIN_ICONS.note} />
           <p className="font-semibold">No Notes yet</p>
           <p className="mx-auto mt-1 max-w-md text-pretty text-muted-foreground">
             {canEdit

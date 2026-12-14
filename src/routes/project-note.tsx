@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { ChevronLeftIcon, MoreHorizontalIcon } from 'lucide-react'
+import { ChevronLeftIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Markdown } from '@/components/markdown'
@@ -127,6 +127,7 @@ function NoteView({ note }: { note: Note }) {
         {canEdit ? (
           <div className="flex shrink-0 gap-1">
             <Button variant="outline" size="sm" onClick={() => setDraft({ title: note.title, body: note.body })}>
+              <PencilIcon data-icon="inline-start" />
               Edit
             </Button>
             <DropdownMenu>
@@ -137,6 +138,7 @@ function NoteView({ note }: { note: Note }) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                  <Trash2Icon />
                   Delete Note
                 </DropdownMenuItem>
               </DropdownMenuContent>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useParams } from 'react-router'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { MoreHorizontalIcon, RotateCcwKeyIcon, UserMinusIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader, SectionHeading } from '@/components/page-header'
@@ -206,9 +206,13 @@ function MemberRow({ workspaceId, member, canManage }: { workspaceId: string; me
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            <DropdownMenuItem onSelect={() => setConfirm('reset')}>Reset authenticator</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setConfirm('reset')}>
+              <RotateCcwKeyIcon />
+              Reset authenticator
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => setConfirm('remove')}>
+              <UserMinusIcon />
               Remove from Workspace
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Markdown } from '@/components/markdown'
@@ -120,8 +120,12 @@ function CommentView({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {canChange ? <DropdownMenuItem onSelect={onEdit}>Edit</DropdownMenuItem> : null}
+                {canChange ? <DropdownMenuItem onSelect={onEdit}>
+                    <PencilIcon />
+                    Edit
+                  </DropdownMenuItem> : null}
                 <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+                  <Trash2Icon />
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>

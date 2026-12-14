@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
-import { PlusIcon, SearchIcon } from 'lucide-react'
+import { CheckCheckIcon, ListChecksIcon, PlusIcon, SearchIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from 'cn'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { EmptyIcon } from '@/components/empty-icon'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -62,6 +64,7 @@ export function WorkspaceHomeRoute() {
             <div className="flex gap-2">
               {all.length > 0 && !selecting ? (
                 <Button variant="outline" onClick={() => setSelecting(true)}>
+                  <ListChecksIcon data-icon="inline-start" />
                   Select
                 </Button>
               ) : null}
@@ -119,12 +122,15 @@ export function WorkspaceHomeRoute() {
             disabled={!shown.length}
             onClick={() => setSelectedIds(new Set([...selectedIds, ...shown.map((p) => p.id)]))}
           >
+            <CheckCheckIcon data-icon="inline-start" />
             Select all shown
           </Button>
           <Button variant="ghost" size="sm" disabled={!selected.length} onClick={() => setSelectedIds(new Set())}>
+            <XIcon data-icon="inline-start" />
             Clear
           </Button>
           <Button variant="destructive" size="sm" disabled={!selected.length} onClick={() => setDeleting(true)}>
+            <Trash2Icon data-icon="inline-start" />
             Delete…
           </Button>
           <Button variant="outline" size="sm" onClick={stopSelecting}>
@@ -196,6 +202,7 @@ function EmptyState(props: { searching: boolean; tab: string; hasAny: boolean; c
   }
   return (
     <div className="rounded-lg border border-dashed border-border px-6 py-12 text-center">
+      <EmptyIcon icon={DOMAIN_ICONS.project} />
       <p className="font-semibold">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-pretty text-muted-foreground">{body}</p>
       {props.canCreate && !props.searching && props.tab === 'active' && !props.hasAny ? (

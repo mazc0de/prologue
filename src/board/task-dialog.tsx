@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
+import { TagIcon } from 'lucide-react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Markdown } from '@/components/markdown'
 import { MarkdownEditor } from '@/components/markdown-editor'
@@ -235,7 +236,10 @@ function TaskBody({
                       </DropdownMenuCheckboxItem>
                     ))}
                     {labels.length ? <DropdownMenuSeparator /> : null}
-                    <DropdownMenuItem onSelect={onManageLabels}>{labels.length ? 'Manage Labels…' : 'Create a Label…'}</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={onManageLabels}>
+                      <TagIcon />
+                      {labels.length ? 'Manage Labels…' : 'Create a Label…'}
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}

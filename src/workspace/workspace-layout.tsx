@@ -1,8 +1,19 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
-import { CheckIcon, ChevronsUpDownIcon, MenuIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import {
+  CheckIcon,
+  ChevronsUpDownIcon,
+  CircleUserIcon,
+  LogOutIcon,
+  MailIcon,
+  MenuIcon,
+  PlusIcon,
+  SearchIcon,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn } from 'cn'
 import { Mark } from '@/components/brand/mark'
+import { DOMAIN_ICONS } from '@/components/domain-icons'
 import { PersonAvatar } from '@/components/person-avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -122,14 +133,20 @@ function Rail({ workspace, onSearch }: { workspace: MyWorkspace; onSearch: () =>
         <kbd className="font-sans text-[11px]">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
       <div className="mt-3 flex flex-col gap-0.5">
-        <RailLink to={`/w/${workspace.id}`} end>
+        <RailLink to={`/w/${workspace.id}`} end icon={DOMAIN_ICONS.project}>
           Projects
         </RailLink>
-        <RailLink to={`/w/${workspace.id}/members`}>Members</RailLink>
+        <RailLink to={`/w/${workspace.id}/members`} icon={DOMAIN_ICONS.members}>
+          Members
+        </RailLink>
         {isAdminRole(workspace.role) ? (
-          <RailLink to={`/w/${workspace.id}/env-access-log`}>Env Access Log</RailLink>
+          <RailLink to={`/w/${workspace.id}/env-access-log`} icon={DOMAIN_ICONS.envAccessLog}>
+            Env Access Log
+          </RailLink>
         ) : null}
-        <RailLink to={`/w/${workspace.id}/settings`}>Settings</RailLink>
+        <RailLink to={`/w/${workspace.id}/settings`} icon={DOMAIN_ICONS.settings}>
+          Settings
+        </RailLink>
       </div>
       <RailProjects workspaceId={workspace.id} />
       {pendingInvitations > 0 ? (
@@ -214,19 +231,24 @@ function RailProjectGroup({
   )
 }
 
-function RailLink({ to, end, children }: { to: string; end?: boolean; children: React.ReactNode }) {
+function RailLink({ to, end, icon: Icon, children }: { to: string; end?: boolean; icon: LucideIcon; children: React.ReactNode }) {
   return (
     <NavLink
       to={to}
       end={end}
       className={({ isActive }) =>
         cn(
-          'rounded-md px-2.5 py-1.5 text-[13.5px] outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+          'group/rail flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring',
           isActive && 'bg-sidebar-accent font-medium text-sidebar-accent-foreground hover:bg-sidebar-accent',
         )
       }
     >
-      {children}
+      {({ isActive }) => (
+        <>
+          <Icon aria-hidden className={cn('size-4 shrink-0', isActive ? 'text-sidebar-primary' : 'text-sidebar-muted')} />
+          {children}
+        </>
+      )}
     </NavLink>
   )
 }
@@ -283,13 +305,22 @@ function AccountMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-60">
         <DropdownMenuItem asChild>
-          <Link to={`/w/${workspaceId}/account`}>Your account</Link>
+          <Link to={`/w/${workspaceId}/account`}>
+            <CircleUserIcon />
+            Your account
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link to="/invitations">Invitations</Link>
+          <Link to="/invitations">
+            <MailIcon />
+            Invitations
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void signOut()}>Sign out</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => void signOut()}>
+          <LogOutIcon />
+          Sign out
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
