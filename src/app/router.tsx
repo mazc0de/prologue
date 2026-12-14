@@ -8,6 +8,9 @@ import { WorkspaceHomeRoute } from '@/routes/workspace-home'
 import { WorkspaceMembersRoute } from '@/routes/workspace-members'
 import { WorkspaceSettingsRoute } from '@/routes/workspace-settings'
 import { WorkspaceLayout } from '@/workspace/workspace-layout'
+import { ProjectLayout } from '@/project/project-layout'
+import { ProjectMembersRoute } from '@/routes/project-members'
+import { ProjectOverviewRoute } from '@/routes/project-overview'
 
 const routes: RouteObject[] = [
   {
@@ -26,6 +29,14 @@ const routes: RouteObject[] = [
           { index: true, element: <WorkspaceHomeRoute /> },
           { path: 'members', element: <WorkspaceMembersRoute /> },
           { path: 'settings', element: <WorkspaceSettingsRoute /> },
+          {
+            path: 'p/:projectId',
+            element: <ProjectLayout />,
+            children: [
+              { index: true, element: <ProjectOverviewRoute /> },
+              { path: 'members', element: <ProjectMembersRoute /> },
+            ],
+          },
         ],
       },
       { path: '*', element: <NotFoundRoute /> },

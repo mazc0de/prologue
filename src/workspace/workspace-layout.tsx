@@ -16,7 +16,9 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/auth/auth-context'
 import { personName, useProfile, useUpdateProfile } from '@/data/profile'
-import { ROLE_NAMES, useMyInvitations, useMyWorkspaces, useWorkspace, type MyWorkspace } from '@/data/workspaces'
+import { isAdminRole, ROLE_NAMES, useMyInvitations, useMyWorkspaces, useWorkspace, type MyWorkspace } from '@/data/workspaces'
+import { useWorkspaceProjects, type ProjectSummary } from '@/data/projects'
+import { TaskTray } from '@/components/task-tray/task-tray'
 
 /** `/w/:workspaceId`: the app shell. Charcoal rail on the left (behind a toggle below lg), page on the right. */
 export function WorkspaceLayout() {
@@ -81,8 +83,12 @@ function Rail({ workspace }: { workspace: MyWorkspace }) {
           Projects
         </RailLink>
         <RailLink to={`/w/${workspace.id}/members`}>Members</RailLink>
+        {isAdminRole(workspace.role) ? (
+          <RailLink to={`/w/${workspace.id}/env-access-log`}>Env Access Log</RailLink>
+        ) : null}
         <RailLink to={`/w/${workspace.id}/settings`}>Settings</RailLink>
       </div>
+      <RailProjects workspaceId={workspace.id} />
       {pendingInvitations > 0 ? (
         <Link
           to="/invitations"
@@ -94,10 +100,74 @@ function Rail({ workspace }: { workspace: MyWorkspace }) {
           <span className="block text-sidebar-muted">Accept or decline</span>
         </Link>
       ) : null}
-      <div className="mt-auto">
+      <div className="mt-auto pt-3">
         <AccountMenu />
       </div>
     </nav>
+  )
+}
+
+function RailProjects({ workspaceId }: { workspaceId: string }) {
+  const projects = useWorkspaceProjects(workspaceId)
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const all = projects.data ?? []
+  const matching = needle ? all.filter((p) => p.name.toLowerCase().includes(needle)) : all
+  const active = matching.filter((p) => p.status === 'active')
+  const inactive = matching.filter((p) => p.status === 'inactive')
+
+  if (!all.length) return null
+
+  return (
+    <div className="-mx-1 mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-1">
+      <input
+        type="search"
+        aria-label="Search Projects"
+        placeholder="Search Projects"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        className="mx-1 mb-2 rounded-lg bg-sidebar-input px-2.5 py-1.5 text-[13px] text-sidebar-foreground outline-none placeholder:text-sidebar-muted focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      />
+      <RailProjectGroup title="Active" projects={active} workspaceId={workspaceId} />
+      {inactive.length ? <RailProjectGroup title="Inactive" projects={inactive} workspaceId={workspaceId} muted /> : null}
+      {needle && !matching.length ? <p className="px-2.5 py-1.5 text-[13px] text-sidebar-muted">No matching Projects</p> : null}
+    </div>
+  )
+}
+
+function RailProjectGroup({
+  title,
+  projects,
+  workspaceId,
+  muted,
+}: {
+  title: string
+  projects: ProjectSummary[]
+  workspaceId: string
+  muted?: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="px-2.5 pt-3 pb-1 text-[12px] text-sidebar-muted">
+        {title} · <span className="tabular-nums">{projects.length}</span>
+      </div>
+      {projects.map((project) => (
+        <NavLink
+          key={project.id}
+          to={`/w/${workspaceId}/p/${project.id}`}
+          className={({ isActive }) =>
+            cn(
+              'flex items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-[13.5px] outline-none transition-colors hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              muted && 'text-sidebar-muted',
+              isActive && 'bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent',
+            )
+          }
+        >
+          <span className="truncate">{project.name}</span>
+          <TaskTray cells={project.cells} tone="rail" max={8} className={cn('shrink-0', muted && 'opacity-50')} />
+        </NavLink>
+      ))}
+    </div>
   )
 }
 
