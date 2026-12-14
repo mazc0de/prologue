@@ -10,6 +10,9 @@ import { WorkspaceSettingsRoute } from '@/routes/workspace-settings'
 import { WorkspaceLayout } from '@/workspace/workspace-layout'
 import { ProjectLayout } from '@/project/project-layout'
 import { ProjectMembersRoute } from '@/routes/project-members'
+import { ProjectCredentialsRoute } from '@/routes/project-credentials'
+import { ProjectEnvsRoute } from '@/routes/project-envs'
+import { EnvAccessLogRoute } from '@/routes/env-access-log'
 import { ProjectOverviewRoute } from '@/routes/project-overview'
 
 const routes: RouteObject[] = [
@@ -29,11 +32,14 @@ const routes: RouteObject[] = [
           { index: true, element: <WorkspaceHomeRoute /> },
           { path: 'members', element: <WorkspaceMembersRoute /> },
           { path: 'settings', element: <WorkspaceSettingsRoute /> },
+          { path: 'env-access-log', element: <EnvAccessLogRoute /> },
           {
             path: 'p/:projectId',
             element: <ProjectLayout />,
             children: [
               { index: true, element: <ProjectOverviewRoute /> },
+              { path: 'envs', element: <ProjectEnvsRoute /> },
+              { path: 'credentials', element: <ProjectCredentialsRoute /> },
               { path: 'members', element: <ProjectMembersRoute /> },
             ],
           },
