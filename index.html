@@ -9,15 +9,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#111111" />
-    <script>
-      // Follow the OS colour scheme before first paint (DESIGN.md: light and dark are equal).
-      ;(() => {
-        const query = matchMedia('(prefers-color-scheme: dark)')
-        const apply = () => document.documentElement.classList.toggle('dark', query.matches)
-        apply()
-        query.addEventListener('change', apply)
-      })()
-    </script>
+    <script src="/color-scheme.js"></script>
   </head>
   <body>
     <div id="root"></div>
