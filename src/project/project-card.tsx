@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { CheckIcon } from 'lucide-react'
 import { cn } from 'cn'
+import { ProjectIcon } from '@/components/project-icon'
 import { PersonAvatar } from '@/components/person-avatar'
 import { TaskTray } from '@/components/task-tray/task-tray'
 import type { ProjectSummary } from '@/data/projects'
@@ -68,13 +69,16 @@ function CardBody({ project, inactive }: { project: ProjectSummary; inactive: bo
   const extra = project.members.length - MAX_AVATARS
   return (
     <>
-      <div className="min-w-0 pr-7">
-        <div className="truncate font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
-          {project.name}
+      <div className="flex min-w-0 items-start gap-3 pr-7">
+        <ProjectIcon project={project} variant="tile" className={cn(inactive && 'opacity-60')} />
+        <div className="min-w-0">
+          <div className="truncate font-semibold text-foreground group-hover:underline group-hover:underline-offset-4">
+            {project.name}
+          </div>
+          <p className="mt-0.5 line-clamp-2 min-h-[2lh] text-small text-muted-foreground">
+            {project.description || <span className="italic">No description</span>}
+          </p>
         </div>
-        <p className="mt-0.5 line-clamp-2 min-h-[2lh] text-small text-muted-foreground">
-          {project.description || <span className="italic">No description</span>}
-        </p>
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">

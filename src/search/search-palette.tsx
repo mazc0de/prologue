@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Command as CommandPrimitive } from 'cmdk'
 import { ExternalLinkIcon, SearchIcon, type LucideIcon } from 'lucide-react'
 import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { ProjectIcon } from '@/components/project-icon'
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '@/components/ui/command'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useWorkspaceProjects } from '@/data/projects'
@@ -53,6 +54,7 @@ function SearchBody({ workspaceId, onDone }: { workspaceId: string; onDone: () =
   const projects = useWorkspaceProjects(workspaceId)
   const results = searching ? (search.data ?? []) : []
   const waiting = searching && (search.isFetching || debounced !== query)
+  const iconOf = (projectId: string) => projects.data?.find((project) => project.id === projectId)?.icon ?? null
 
   function go(result: SearchResult) {
     const target = searchTarget(workspaceId, result)
@@ -85,7 +87,12 @@ function SearchBody({ workspaceId, onDone }: { workspaceId: string; onDone: () =
             {groupResults(results).map(([kind, items]) => (
               <CommandGroup key={kind} heading={SEARCH_GROUPS[kind]}>
                 {items.map((result) => (
-                  <ResultItem key={`${kind}:${result.id}`} result={result} onSelect={() => go(result)} />
+                  <ResultItem
+                    key={`${kind}:${result.id}`}
+                    result={result}
+                    projectIcon={iconOf(result.project_id)}
+                    onSelect={() => go(result)}
+                  />
                 ))}
               </CommandGroup>
             ))}
@@ -102,7 +109,7 @@ function SearchBody({ workspaceId, onDone }: { workspaceId: string; onDone: () =
                 detail: project.description,
                 url: null,
               }
-              return <ResultItem key={project.id} result={result} onSelect={() => go(result)} />
+              return <ResultItem key={project.id} result={result} projectIcon={project.icon} onSelect={() => go(result)} />
             })}
           </CommandGroup>
         ) : (
@@ -124,11 +131,24 @@ function SearchBody({ workspaceId, onDone }: { workspaceId: string; onDone: () =
   )
 }
 
-function ResultItem({ result, onSelect }: { result: SearchResult; onSelect: () => void }) {
+function ResultItem({
+  result,
+  projectIcon,
+  onSelect,
+}: {
+  result: SearchResult
+  /** The Project's chosen icon name; a Project result wears its own icon instead of the generic one. */
+  projectIcon: string | null
+  onSelect: () => void
+}) {
   const Icon = ICONS[result.kind]
   return (
     <CommandItem value={`${result.kind}:${result.id}`} onSelect={onSelect} className="items-start gap-3 px-2.5 py-2">
-      <Icon className="mt-0.5 text-muted-foreground" />
+      {result.kind === 'project' ? (
+        <ProjectIcon project={{ id: result.project_id, icon: projectIcon }} className="mt-0.5 text-muted-foreground" />
+      ) : (
+        <Icon className="mt-0.5 text-muted-foreground" />
+      )}
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className={result.kind === 'release' || result.kind === 'branch' ? 'truncate font-mono text-[13px]' : 'truncate'}>
