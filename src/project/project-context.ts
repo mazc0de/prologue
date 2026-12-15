@@ -9,6 +9,7 @@ export type ProjectContext = {
     name: string
     description: string
     repository_url: string | null
+    icon: string | null
     status: ProjectStatus
   }
   /** Effective Project Role; Workspace Owners and Admins are Editors. */

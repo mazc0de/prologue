@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { FormError } from '@/auth/auth-layout'
 import { useCreateProject } from '@/data/projects'
+import { ProjectIconPicker } from '@/project/project-icon-picker'
 
 export function NewProjectDialog({
   workspaceId,
@@ -22,17 +23,19 @@ export function NewProjectDialog({
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [repositoryUrl, setRepositoryUrl] = useState('')
+  const [icon, setIcon] = useState<string | null>(null)
 
   function submit(event: FormEvent) {
     event.preventDefault()
     create.mutate(
-      { name: name.trim(), description: description.trim(), repositoryUrl: repositoryUrl.trim() },
+      { name: name.trim(), description: description.trim(), repositoryUrl: repositoryUrl.trim(), icon },
       {
         onSuccess: (project) => {
           onOpenChange(false)
           setName('')
           setDescription('')
           setRepositoryUrl('')
+          setIcon(null)
           navigate(`/w/${workspaceId}/p/${project.id}`)
         },
       },
@@ -54,9 +57,11 @@ export function NewProjectDialog({
               name={name}
               description={description}
               repositoryUrl={repositoryUrl}
+              icon={icon}
               onName={setName}
               onDescription={setDescription}
               onRepositoryUrl={setRepositoryUrl}
+              onIcon={setIcon}
             />
             <FormError error={create.error} />
             <DialogFooter>
@@ -78,9 +83,11 @@ export function ProjectFields(props: {
   name: string
   description: string
   repositoryUrl: string
+  icon: string | null
   onName: (value: string) => void
   onDescription: (value: string) => void
   onRepositoryUrl: (value: string) => void
+  onIcon: (value: string | null) => void
 }) {
   return (
     <>
@@ -96,6 +103,10 @@ export function ProjectFields(props: {
           onChange={(event) => props.onName(event.target.value)}
           className="h-9"
         />
+      </Field>
+      <Field>
+        <FieldLabel id="project-icon-label">Icon</FieldLabel>
+        <ProjectIconPicker value={props.icon} onChange={props.onIcon} />
       </Field>
       <Field>
         <FieldLabel htmlFor="project-description">

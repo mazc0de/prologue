@@ -14,6 +14,7 @@ import {
 import { cn } from 'cn'
 import { Mark } from '@/components/brand/mark'
 import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { ProjectIcon } from '@/components/project-icon'
 import { PersonAvatar } from '@/components/person-avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -223,7 +224,10 @@ function RailProjectGroup({
             )
           }
         >
-          <span className="truncate">{project.name}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <ProjectIcon project={project} className="size-4 shrink-0 text-sidebar-muted" />
+            <span className="truncate">{project.name}</span>
+          </span>
           <TaskTray cells={project.cells} tone="rail" max={8} className={cn('shrink-0', muted && 'opacity-50')} />
         </NavLink>
       ))}

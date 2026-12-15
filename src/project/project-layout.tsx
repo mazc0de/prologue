@@ -4,6 +4,7 @@ import { CirclePauseIcon, CirclePlayIcon, MoreHorizontalIcon, PencilIcon, Trash2
 import { toast } from 'sonner'
 import { cn } from 'cn'
 import { DOMAIN_ICONS } from '@/components/domain-icons'
+import { ProjectIcon } from '@/components/project-icon'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import {
@@ -102,12 +103,15 @@ function ProjectHeader({ context }: { context: ProjectContext }) {
 
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
-        <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title">
-          <span className="min-w-0 break-words">{project.name}</span>
-          <StatusPill status={project.status} />
-        </h1>
-        {project.description ? <p className="mt-1 max-w-2xl text-pretty text-muted-foreground">{project.description}</p> : null}
+      <div className="flex min-w-0 items-start gap-3">
+        <ProjectIcon project={project} variant="tile" className="size-10 rounded-lg" />
+        <div className="min-w-0 pt-0.5">
+          <h1 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title">
+            <span className="min-w-0 break-words">{project.name}</span>
+            <StatusPill status={project.status} />
+          </h1>
+          {project.description ? <p className="mt-1 max-w-2xl text-pretty text-muted-foreground">{project.description}</p> : null}
+        </div>
       </div>
       {canEdit ? (
         <DropdownMenu>

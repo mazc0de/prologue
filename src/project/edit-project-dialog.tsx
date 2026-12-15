@@ -35,11 +35,12 @@ function EditProjectForm({ project, onDone }: { project: ProjectContext['project
   const [name, setName] = useState(project.name)
   const [description, setDescription] = useState(project.description)
   const [repositoryUrl, setRepositoryUrl] = useState(project.repository_url ?? '')
+  const [icon, setIcon] = useState(project.icon)
 
   function submit(event: FormEvent) {
     event.preventDefault()
     update.mutate(
-      { name: name.trim(), description: description.trim(), repository_url: repositoryUrl.trim() || null },
+      { name: name.trim(), description: description.trim(), repository_url: repositoryUrl.trim() || null, icon },
       {
         onSuccess: () => {
           toast.success('Project saved')
@@ -56,9 +57,11 @@ function EditProjectForm({ project, onDone }: { project: ProjectContext['project
           name={name}
           description={description}
           repositoryUrl={repositoryUrl}
+          icon={icon}
           onName={setName}
           onDescription={setDescription}
           onRepositoryUrl={setRepositoryUrl}
+          onIcon={setIcon}
         />
         <FormError error={update.error} />
         <DialogFooter>

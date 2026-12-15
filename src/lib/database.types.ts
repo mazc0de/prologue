@@ -541,6 +541,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string
+          icon: string | null
           id: string
           name: string
           repository_url: string | null
@@ -553,6 +554,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string
+          icon?: string | null
           id?: string
           name: string
           repository_url?: string | null
@@ -564,6 +566,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string
+          icon?: string | null
           id?: string
           name?: string
           repository_url?: string | null
@@ -923,6 +926,7 @@ export type Database = {
       create_project: {
         Args: {
           p_description?: string
+          p_icon?: string
           p_name: string
           p_repository_url?: string
           p_workspace_id: string
@@ -931,6 +935,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string
+          icon: string | null
           id: string
           name: string
           repository_url: string | null

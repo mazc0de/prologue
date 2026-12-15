@@ -1,7 +1,7 @@
 -- Access rules from HANDOFF.md and docs/adr/0001, 0002. Run with: pnpm test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres, bypassing RLS)
@@ -181,6 +181,13 @@ select results_eq(
      where p.name = 'Kiosk' order by c.position $$,
   array['To Do:false', 'In Progress:false', 'Review:false', 'Done:true'],
   'New Project gets the default Columns with Done as the Done Column');
+select is(
+  (select icon from public.create_project('10000000-0000-0000-0000-000000000001', 'Till', '', null, 'store')),
+  'store', 'New Project keeps the chosen icon');
+select is((select icon from public.projects where name = 'Kiosk'), null, 'New Project without an icon stays automatic');
+select throws_ok(
+  $$ update public.projects set icon = 'Not An Icon!' where name = 'Kiosk' $$,
+  '23514', null, 'Project icon must be a lowercase icon name');
 select throws_ok($$ select public.delete_project('20000000-0000-0000-0000-000000000002', 'gateway') $$,
   '22023', null, 'Deleting a Project needs its exact name');
 select lives_ok($$ select public.delete_project('20000000-0000-0000-0000-000000000002', 'Gateway') $$,

@@ -28,6 +28,8 @@ export type ProjectSummary = {
   name: string
   description: string
   repositoryUrl: string | null
+  /** Chosen icon name, or null for the automatic one (src/components/project-icons.ts). */
+  icon: string | null
   status: ProjectStatus
   cells: TrayCell[]
   openTasks: number
@@ -42,7 +44,7 @@ export function useWorkspaceProjects(workspaceId: string) {
       const { data, error } = await supabase
         .from('projects')
         .select(
-          'id, name, description, repository_url, status, board_columns(id, position, is_done), tasks(id, title, column_id), project_members(user_id, member:workspace_members!inner(profile:profiles!inner(email, display_name)))',
+          'id, name, description, repository_url, icon, status, board_columns(id, position, is_done), tasks(id, title, column_id), project_members(user_id, member:workspace_members!inner(profile:profiles!inner(email, display_name)))',
         )
         .eq('workspace_id', workspaceId)
         .order('name')
@@ -54,6 +56,7 @@ export function useWorkspaceProjects(workspaceId: string) {
           name: project.name,
           description: project.description,
           repositoryUrl: project.repository_url,
+          icon: project.icon,
           status: project.status,
           cells,
           openTasks: openTaskCount(cells),
@@ -73,7 +76,7 @@ export function useProject(projectId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('projects')
-        .select('id, workspace_id, name, description, repository_url, status, created_at')
+        .select('id, workspace_id, name, description, repository_url, icon, status, created_at')
         .eq('id', projectId)
         .maybeSingle()
       if (error) throw dataError(error)
@@ -97,12 +100,13 @@ export function useProjectRole(projectId: string) {
 export function useCreateProject(workspaceId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { name: string; description: string; repositoryUrl: string }) => {
+    mutationFn: async (input: { name: string; description: string; repositoryUrl: string; icon: string | null }) => {
       const { data, error } = await supabase.rpc('create_project', {
         p_workspace_id: workspaceId,
         p_name: input.name,
         p_description: input.description,
         p_repository_url: input.repositoryUrl,
+        p_icon: input.icon ?? undefined,
       })
       if (error) throw dataError(error, { '23514': 'Check the fields: the Repository URL must start with http:// or https://.' })
       return data
@@ -115,7 +119,13 @@ export function useUpdateProject(projectId: string, workspaceId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (
-      changes: Partial<{ name: string; description: string; repository_url: string | null; status: ProjectStatus }>,
+      changes: Partial<{
+        name: string
+        description: string
+        repository_url: string | null
+        icon: string | null
+        status: ProjectStatus
+      }>,
     ) => {
       const { data, error } = await supabase.from('projects').update(changes).eq('id', projectId).select('id')
       if (error) throw dataError(error, { '23514': 'Check the fields: the Repository URL must start with http:// or https://.' })
